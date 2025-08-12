@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LuckyDay — Emoji Slots</title>
+<style>
+  :root{
+    --bg: #f6f9ff;
+    --surface: #ffffff;
+    --muted: #6b7280;
+    --accent-1: #ff7aa2;
+    --accent-2: #ffd97a;
+    --glass: rgba(255,255,255,0.55);
+    --glass-2: rgba(255,255,255,0.08);
+    --shadow: 0 12px 30px rgba(18,25,42,0.12);
+    --card-shadow: 0 8px 20px rgba(2,6,23,0.06);
+    --glass-border: rgba(255,255,255,0.35);
+    --text: #071128;
+    --glass-border-2: rgba(0,0,0,0.06);
+  }
+
+  /* Dark theme */
+  body.dark {
+    --bg: linear-gradient(180deg,#0b1220 0%, #071426 60%);
+    --surface: linear-gradient(180deg,#071424 0%, #0d1b2b 60%);
+    --muted: #9aa7b8;
+    --accent-1: #ff6188;
+    --accent-2: #ffd15a;
+    --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --shadow: 0 18px 40px rgba(2,6,23,0.6);
+    --card-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    --glass-border: rgba(255,255,255,0.03);
+    --text: #e6eef9;
+    --glass-border-2: rgba(255,255,255,0.03);
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .4s ease, color .4s ease;
+  }
+
+  /* Page container */
+  .wrap{
+    max-width:1100px;
+    margin:32px auto;
+    padding:24px;
+  }
+
+  header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-weight:700;
+    letter-spacing:0.2px;
+    font-size:20px;
+  }
+  .logo .mark{
+    width:46px;height:46px;border-radius:12px;
+    background: linear-gradient(135deg,var(--accent-1), var(--accent-2));
+    display:flex;align-items:center;justify-content:center;
+    color:white;box-shadow:var(--shadow);
+    font-size:22px;
+  }
+
+  .controls{
+    display:flex;gap:12px;align-items:center;
+  }
+  .theme-toggle{
+    background:var(--glass); border:1px solid var(--glass-border);
+    padding:8px 12px;border-radius:999px; cursor:pointer;
+    display:flex;gap:8px;align-items:center;box-shadow:var(--card-shadow);
+    transition: transform .18s ease, box-shadow .18s ease, background .3s;
+  }
+  .theme-toggle:hover{ transform:translateY(-3px) scale(1.02); }
+
+  /* Hero */
+  .hero{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:28px;
+    align-items:center;
+    margin:16px 0 40px;
+  }
+
+  @media (max-width:980px){
+    .hero{ grid-template-columns: 1fr; padding:0 12px; }
+  }
+
+  .hero-card{
+    padding:28px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.25));
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(6px);
+    border:1px solid var(--glass-border);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  body.dark .hero-card{ background: var(--glass); border:1px solid var(--glass-border-2); }
+
+  .hero-card:hover{ transform: translateY(-8px); }
+
+  .headline{ font-size:28px; margin:0 0 10px; line-height:1.05; }
+  .sub{ color:var(--muted); margin:0 0 18px; }
+
+  .cta-row{ display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap; }
+  .btn{
+    background: linear-gradient(90deg,var(--accent-1), var(--accent-2));
+    color:white;padding:12px 18px;border-radius:12px;border:none;cursor:pointer;font-weight:600;
+    box-shadow: 0 10px 30px rgba(255,122,150,0.18);
+    transition: transform .12s ease, box-shadow .12s ease;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn:active{ transform: translateY(2px) scale(.99); }
+  .btn.secondary{
+    background:transparent;color:var(--text); border:1px solid var(--glass-border); box-shadow:none;
+  }
+  .btn:hover{ transform: scale(1.03) translateY(-2px); }
+
+  /* Slot machine container */
+  .slot-wrap{
+    display:flex;flex-direction:column;align-items:center;gap:16px;padding:22px;border-radius:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.42));
+    border:1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+  }
+  body.dark .slot-wrap{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03);}
+
+  .machine-top{
+    width:100%; display:flex;justify-content:space-between;align-items:center; gap:10px;
+  }
+  .machine-title{ font-weight:700; }
+  .credit{
+    padding:6px 10px;border-radius:12px;background:var(--glass-2);border:1px solid var(--glass-border);
+    font-weight:600;color:var(--muted);
+  }
+
+  /* Actual machine */
+  .machine{
+    width:100%; max-width:420px;
+    background: linear-gradient(180deg,#ffffff, #fff7f3);
+    border-radius:14px;padding:16px;border:1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 12px 30px rgba(2,6,23,0.08);
+  }
+  body.dark .machine{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); box-shadow: var(--card-shadow);}
+
+  .reels{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:10px;
+  }
+  .reel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.6));
+    border-radius:10px; overflow:hidden; height:198px; /* 3 rows * 66px */
+    border:1px solid rgba(0,0,0,0.04); position:relative;
+    box-shadow: inset 0 -6px 12px rgba(0,0,0,0.04);
+  }
+  body.dark .reel{ background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.02)); }
+
+  .reel-track{
+    position:absolute; left:0; right:0; top:0; will-change:transform;
+  }
+  .symbol{
+    height:66px; display:flex; align-items:center; justify-content:center;
+    font-size:36px; user-select:none; -webkit-user-select:none;
+    border-bottom:1px dashed rgba(0,0,0,0.03);
+  }
+  body.dark .symbol{ border-bottom:1px dashed rgba(255,255,255,0.02); }
+
+  /* highlight center row */
+  .reel::after{
+    content:""; position:absolute; left:0; right:0; top:66px; height:66px;
+    border-radius:6px; pointer-events:none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);
+    border:2px solid rgba(255,255,255,0.02);
+  }
+
+  .spin-row{ display:flex; gap:10px; align-items:center; justify-content:center; margin-top:12px; flex-wrap:wrap; }
+  .spin-btn{
+    padding:12px 24px; border-radius:12px; font-weight:700; cursor:pointer; border:none;
+    box-shadow: 0 14px 30px rgba(255,122,150,0.12); transition: transform .12s;
+  }
+  .spin-btn:disabled{ opacity:0.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* hover effects & micro-vibration */
+  .micro-vibrate:hover{ animation: vibrate .22s linear both; animation-iteration-count:1; }
+  @keyframes vibrate{
+    0%{ transform: translateY(0) rotate(0deg) scale(1); }
+    20%{ transform: translateY(-2px) rotate(-0.8deg) scale(1.02); }
+    40%{ transform: translateY(0) rotate(0.6deg) scale(1.01); }
+    60%{ transform: translateY(-1px) rotate(-0.4deg) scale(1.01); }
+    100%{ transform: translateY(0) rotate(0deg) scale(1); }
+  }
+
+  /* result / toast */
+  .result{
+    padding:12px 14px;border-radius:12px;background: linear-gradient(90deg,var(--accent-1),var(--accent-2));
+    color:white;font-weight:700;display:none;
+  }
+  .result.show{ display:inline-block; animation: pop .35s ease; }
+  @keyframes pop{ from{ transform:scale(.88); opacity:0 } to{ transform:scale(1); opacity:1 } }
+
+  /* small features section */
+  .features{ display:flex; gap:12px; margin-top:18px; }
+  .feature{ flex:1; padding:14px;border-radius:14px; background:var(--surface); box-shadow:var(--card-shadow); border:1px solid var(--glass-border); transition: transform .12s; }
+  .feature:hover{ transform: translateY(-6px) scale(1.01); }
+
+  /* reveal animations (scroll-triggered) */
+  .reveal{ opacity:0; transform: translateY(24px); transition: all .62s cubic-bezier(.16,.8,.24,1); will-change:transform,opacity; }
+  .reveal.in-view{ opacity:1; transform: translateY(0); }
+
+  /* footer */
+  footer{ margin-top:36px; text-align:center; color:var(--muted); font-size:13px; }
+
+  /* Responsive tweaks */
+  @media (max-width:520px){
+    .reel{ height:150px; } /* 3 rows * 50 */
+    .symbol{ height:50px; font-size:30px; }
+    .machine{ max-width:100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo reveal">
+        <div class="mark">🎰</div>
+        <div>
+          LuckyDay<br/><span style="font-weight:500;font-size:13px;color:var(--muted)">Emoji Slots • Play demo</span>
+        </div>
+      </div>
+
+      <div class="controls reveal" style="--delay:.08s">
+        <div class="credit">Demo Credits: <strong id="credits">100</strong></div>
+        <button id="themeBtn" class="theme-toggle micro-vibrate" aria-pressed="false" title="Toggle day/night">
+          <span id="themeIcon">🌞</span>
+          <span style="font-size:13px;color:var(--muted)">Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-card reveal">
+          <h1 class="headline">Bright, fast & delightful — slot action powered by emojis</h1>
+          <p class="sub">A modern landing with smooth animations and an interactive 3×3 slot machine. Try your luck — spins run client-side, no reloads.</p>
+
+          <div class="cta-row">
+            <button class="btn micro-vibrate" id="playNow">Play demo</button>
+            <button class="btn secondary micro-vibrate">How it works</button>
+            <div class="result" id="resultToast" role="status" aria-live="polite">You win! 🎉</div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="features">
+            <div class="feature reveal">
+              <strong>Responsive</strong>
+              <div style="color:var(--muted); margin-top:6px; font-size:13px">Looks great on phones and desktops.</div>
+            </div>
+            <div class="feature reveal">
+              <strong>Animations</strong>
+              <div style="color:var(--muted); margin-top:6px; font-size:13px">Hover, scroll and spin animations for delight.</div>
+            </div>
+            <div class="feature reveal">
+              <strong>Offline</strong>
+              <div style="color:var(--muted); margin-top:6px; font-size:13px">Single file — open locally, works entirely offline.</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="slot-wrap reveal">
+          <div class="machine-top">
+            <div>
+              <div style="font-size:13px;color:var(--muted)">Featured slot</div>
+              <div class="machine-title">Emoji Jackpot</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+              <div class="credit">Bet: <strong id="bet">10</strong></div>
+              <div style="font-size:12px;color:var(--muted)">Try matching the middle row across the 3 reels</div>
+            </div>
+          </div>
+
+          <div class="machine" aria-hidden="false">
+            <div class="reels" id="reels">
+              <!-- Reels will be populated by JS -->
+            </div>
+
+            <div class="spin-row">
+              <button id="spinBtn" class="btn spin-btn micro-vibrate" style="background:linear-gradient(90deg,var(--accent-2),var(--accent-1));">SPIN</button>
+              <button id="autoSpin" class="btn secondary micro-vibrate">Auto ×5</button>
+            </div>
+            <div style="display:flex;justify-content:center;margin-top:8px;gap:12px">
+              <div style="font-size:13px;color:var(--muted)">Last Win:</div>
+              <div id="lastWin" style="font-weight:700">—</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section style="margin-top:30px" class="reveal">
+        <h3 style="margin:0 0 8px">About this demo</h3>
+        <p style="color:var(--muted); margin:0 0 18px">This landing shows how an interactive slot can be embedded in a marketing page — clean code, CSS-powered animations, and JS-powered reel logic. Feel free to reuse or adapt.</p>
+      </section>
+
+      <section style="margin-top:20px" class="reveal">
+        <h3 style="margin:0 0 8px">Responsible play</h3>
+        <p style="color:var(--muted); margin:0 0 6px">This demo is for UI/demo purposes only — no real money involved. Always play responsibly.</p>
+      </section>
+
+      <footer class="reveal" style="margin-top:28px">
+        © LuckyDay Demo — built with ❤️
+      </footer>
+    </main>
+  </div>
+
+<script>
+/*
+  Emoji Slot Machine
+  - 3 reels x 3 visible symbols
+  - Uses track translation for reel spin
+  - Scroll-based reveal implemented via IntersectionObserver
+*/
+
+// ------ configuration ------
+const EMOJIS = ["🍒","🍋","🍊","⭐","🍇","🔔","💎","🍀","🎰","🍉"];
+const REPEATS = 12;         // how many repeats of the emoji strip in track
+const SYMBOL_HEIGHT_PX = null; // auto-measured at runtime
+const REEL_COUNT = 3;
+const VISIBLE_ROWS = 3;
+const baseSpinDuration = 1.4; // seconds
+const spinStagger = 0.28; // extra seconds per reel
+// ---------------------------
+
+let reelsEl = document.getElementById('reels');
+let spinBtn = document.getElementById('spinBtn');
+let autoSpinBtn = document.getElementById('autoSpin');
+let resultToast = document.getElementById('resultToast');
+let lastWinEl = document.getElementById('lastWin');
+let creditsEl = document.getElementById('credits');
+let betEl = document.getElementById('bet');
+
+let credits = 100;
+let bet = 10;
+creditsEl.textContent = credits;
+betEl.textContent = bet;
+
+// Create reels
+const reels = [];
+for (let r=0;r<REEL_COUNT;r++){
+  const reel = document.createElement('div');
+  reel.className = 'reel';
+  reel.setAttribute('data-reel', r);
+  const track = document.createElement('div');
+  track.className = 'reel-track';
+  // populate repeated emoji list
+  const items = [];
+  for (let rep=0; rep<REPEATS; rep++){
+    for (let i=0;i<EMOJIS.length;i++){
+      const s = document.createElement('div');
+      s.className = 'symbol';
+      s.textContent = EMOJIS[i];
+      track.appendChild(s);
+      items.push(EMOJIS[i]);
+    }
+  }
+  reel.appendChild(track);
+  reelsEl.appendChild(reel);
+  reels.push({ reelEl: reel, trackEl: track, items });
+}
+
+// measure symbol height (wait a tick to ensure layout)
+function measureSymbolHeight(){
+  const anySymbol = document.querySelector('.symbol');
+  if (!anySymbol) return 60;
+  return anySymbol.getBoundingClientRect().height;
+}
+
+// Utility to pick random integer in [min, max)
+function randInt(min,max){ return Math.floor(Math.random()*(max-min))+min; }
+
+// spin logic
+let spinning = false;
+function spin(autoplayCount=1){
+  if (spinning) return;
+  if (credits < bet) { showToast("Not enough credits"); return; }
+  spinning = true;
+  spinBtn.disabled = true;
+  autoSpinBtn.disabled = true;
+
+  credits -= bet;
+  creditsEl.textContent = credits;
+
+  const symH = measureSymbolHeight();
+  const totalSymbolsPerReel = EMOJIS.length * REPEATS;
+
+  // We'll choose a target index for each reel that lands a particular emoji in the CENTER row.
+  const targetInfo = [];
+  for (let i=0;i<REEL_COUNT;i++){
+    const chosenIndex = randInt(0, EMOJIS.length); // index within emoji set for center
+    // targetIndex inside track: place somewhere in the middle of the repeated track to allow rotations
+    const targetIndex = (Math.floor(REPEATS/2) * EMOJIS.length) + chosenIndex;
+    // compute translateY such that targetIndex aligns to middle visible row.
+    const middleRowIndex = 1; // 0-based within visible rows (top=0, middle=1, bottom=2)
+    const y = - (targetIndex * symH) + (middleRowIndex * symH);
+    // duration per reel (staggered)
+    const duration = baseSpinDuration + (i * spinStagger) + (Math.random()*0.4);
+    targetInfo.push({ chosenIndex, targetIndex, y, duration });
+  }
+
+  // apply transforms with stagger; use transitions for smooth effect
+  let finished = 0;
+  targetInfo.forEach((t,i) => {
+    const tr = reels[i].trackEl;
+    // Force stop previous transition
+    tr.style.transition = 'none';
+    // small timeout to allow 'none' to be applied (ensures clean restart)
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      tr.style.transition = `transform ${t.duration}s cubic-bezier(.165,.84,.44,1)`;
+      tr.style.transform = `translateY(${t.y}px)`;
+    }));
+
+    // attach transitionend to detect completion
+    const onEnd = (ev) => {
+      if (ev.propertyName !== 'transform') return;
+      tr.removeEventListener('transitionend', onEnd);
+      finished++;
+      // small bounce effect (taper)
+      tr.style.transition = 'transform .28s cubic-bezier(.2,.9,.3,1)';
+      tr.style.transform = `translateY(${t.y + 2}px)`;
+      setTimeout(()=> tr.style.transform = `translateY(${t.y}px)`, 120);
+
+      if (finished === REEL_COUNT){
+        setTimeout(()=> {
+          spinning = false;
+          spinBtn.disabled = false;
+          autoSpinBtn.disabled = false;
+          // evaluate result
+          const centers = targetInfo.map(ti => EMOJIS[ti.chosenIndex]);
+          const tops = targetInfo.map(ti => EMOJIS[(ti.chosenIndex -1 + EMOJIS.length)%EMOJIS.length]);
+          const bottoms = targetInfo.map(ti => EMOJIS[(ti.chosenIndex +1)%EMOJIS.length]);
+          // update lastWin preview (middle row as string)
+          lastWinEl.textContent = centers.join(' | ');
+
+          // Win rule: middle row all equal
+          const allSame = centers.every((v)=> v === centers[0]);
+          if (allSame){
+            const winAmount = bet * 10;
+            credits += winAmount;
+            creditsEl.textContent = credits;
+            showToast("JACKPOT! You win " + winAmount + " 🎉");
+            animateConfetti(centers[0]);
+          } else {
+            showToast("No match — try again");
+          }
+
+          // handle autoplay
+          if (autoplayCount > 1){
+            // small delay between auto spins
+            setTimeout(()=> spin(autoplayCount-1), 600);
+          }
+        }, 160);
+      }
+    };
+    tr.addEventListener('transitionend', onEnd);
+  });
+}
+
+// toast helper
+function showToast(text){
+  resultToast.textContent = text;
+  resultToast.classList.remove('show');
+  void resultToast.offsetWidth;
+  resultToast.classList.add('show');
+  // hide after 2.2s
+  setTimeout(()=> resultToast.classList.remove('show'), 2200);
+}
+
+// confetti: generate a few emoji particles
+function animateConfetti(emoji){
+  const count = 18;
+  for (let i=0;i<count;i++){
+    const el = document.createElement('div');
+    el.textContent = emoji;
+    Object.assign(el.style, {
+      position:'fixed',
+      left: (50 + (Math.random()*40-20)) + '%',
+      top: (40 + (Math.random()*6-3)) + '%',
+      fontSize: `${12 + Math.random()*26}px`,
+      transform: `translateY(0) rotate(${Math.random()*360}deg)`,
+      pointerEvents:'none',
+      zIndex:9999,
+      opacity:1,
+    });
+    document.body.appendChild(el);
+    // animate with CSS via requestAnimationFrame
+    const dx = (Math.random()*160-80);
+    const dy = - (80 + Math.random()*260);
+    const rot = (Math.random()*720 - 360);
+    const duration = 900 + Math.random()*700;
+    el.animate([
+      { transform: `translate(0,0) rotate(0deg)`, opacity:1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity:0.02 }
+    ], { duration, easing:'cubic-bezier(.2,.9,.2,1)'});
+    setTimeout(()=> el.remove(), duration+50);
+  }
+}
+
+// Attach UI
+spinBtn.addEventListener('click', ()=> spin(1));
+autoSpinBtn.addEventListener('click', ()=> {
+  // disable while starting
+  spin(5);
+});
+document.getElementById('playNow').addEventListener('click', ()=> {
+  // scroll to machine and spin
+  document.querySelector('.slot-wrap').scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(()=> spin(1), 700);
+});
+
+// theme toggle
+const themeBtn = document.getElementById('themeBtn');
+const themeIcon = document.getElementById('themeIcon');
+function setTheme(dark){
+  if (dark){
+    document.body.classList.add('dark');
+    themeBtn.setAttribute('aria-pressed','true');
+    themeIcon.textContent = '🌙';
+  } else {
+    document.body.classList.remove('dark');
+    themeBtn.setAttribute('aria-pressed','false');
+    themeIcon.textContent = '🌞';
+  }
+}
+themeBtn.addEventListener('click', ()=> {
+  const dark = !document.body.classList.contains('dark');
+  setTheme(dark);
+  // remember in localStorage
+  try{ localStorage.setItem('ld_dark', dark? '1':'0'); }catch(e){}
+});
+try {
+  const pref = localStorage.getItem('ld_dark');
+  if (pref === '1') setTheme(true);
+  else setTheme(false);
+} catch(e){ setTheme(false); }
+
+// Scroll reveal using IntersectionObserver
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in-view');
+      // once shown, unobserve to keep things efficient
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// initial tiny layout jitters to create subtle motion on load
+window.addEventListener('load', ()=> {
+  document.querySelectorAll('.reveal').forEach((el, idx) => {
+    setTimeout(()=> el.classList.add('in-view'), 120 + idx*60);
+  });
+});
+
+// ensure tracks are positioned in a stable middle state on start
+window.addEventListener('DOMContentLoaded', ()=> {
+  // align tracks such that middle shows a random emoji
+  const symH = measureSymbolHeight();
+  reels.forEach((r, i) => {
+    const chosenIndex = Math.floor(Math.random()*EMOJIS.length);
+    const targetIndex = (Math.floor(REPEATS/2) * EMOJIS.length) + chosenIndex;
+    const middleRowIndex = 1;
+    const y = - (targetIndex * symH) + (middleRowIndex * symH);
+    r.trackEl.style.transform = `translateY(${y}px)`;
+  });
+});
+
+// small keyboard support: press Space to spin
+window.addEventListener('keydown', (e)=>{
+  if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && !spinning){
+    e.preventDefault();
+    spin(1);
+  }
+});
+
+</script>
+</body>
+</html>

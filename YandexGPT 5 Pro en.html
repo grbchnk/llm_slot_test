@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Casino — Играй сейчас!</title>
+    <style>
+        :root {
+            --bg-color: #f0f4ff;
+            --text-color: #2a2a2a;
+            --accent: #6c5ce7;
+            --gradient: linear-gradient(135deg, #6c5ce7 0%, #a86ef5 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        .night-mode {
+            --bg-color: #1a1a2e;
+            --text-color: #ffffff;
+            --accent: #e94584;
+            --gradient: linear-gradient(135deg, #e94584 0%, #fd6f9c 100%);
+            --card-bg: rgba(26, 26, 46, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .theme-toggle {
+            background: var(--gradient);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .slot-machine {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            max-width: 600px;
+        }
+
+        .reels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .reel-cell {
+            background: white;
+            border-radius: 10px;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+
+        .spin-button {
+            background: var(--gradient);
+            border: none;
+            padding: 20px 40px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spin-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, 
+                transparent 25%, 
+                rgba(255,255,255,0.2) 50%, 
+                transparent 75%);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .spin-button:hover {
+            transform: scale(1.02);
+        }
+
+        .counter {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .reel-cell {
+                font-size: 2em;
+            }
+            
+            .spin-button {
+                padding: 15px 30px;
+            }
+        }
+
+        .win-animation {
+            animation: win 0.5s ease 3;
+        }
+
+        @keyframes win {
+            50% { transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎰 Emoji Casino</h1>
+            <button class="theme-toggle" onclick="toggleTheme()">🌓 Сменить тему</button>
+        </header>
+
+        <div class="slot-machine">
+            <div class="reels" id="reels">
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+                <div class="reel-cell">🎰</div>
+            </div>
+            <button class="spin-button" onclick="spin()">Крутить!</button>
+            <div class="counter" id="counter">Спинов: 0</div>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🍒', '🍊', '🍋', '🍇', '💎', '7️⃣', '🔔', '💣', '💰'];
+        let spinCount = 0;
+        
+        function getRandomEmoji() {
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+
+        function animateReel(cell, iterations = 5) {
+            let count = 0;
+            const animate = () => {
+                cell.textContent = getRandomEmoji();
+                if(count++ < iterations) {
+                    setTimeout(animate, 100 + count*50);
+                }
+            }
+            animate();
+        }
+
+        function checkWin() {
+            const cells = document.querySelectorAll('.reel-cell');
+            const combinations = [
+                [0,1,2], [3,4,5], [6,7,8], // Горизонтали
+                [0,3,6], [1,4,7], [2,5,8], // Вертикали
+                [0,4,8], [2,4,6] // Диагонали
+            ];
+
+            return combinations.some(comb => {
+                const result = comb.map(i => cells[i].textContent);
+                return new Set(result).size === 1;
+            });
+        }
+
+        function spin() {
+            const cells = document.querySelectorAll('.reel-cell');
+            let completed = 0;
+
+            cells.forEach((cell, index) => {
+                setTimeout(() => {
+                    animateReel(cell, 5 + index);
+                    setTimeout(() => {
+                        if(++completed === cells.length) {
+                            spinCount++;
+                            document.getElementById('counter').textContent = `Спинов: ${spinCount}`;
+                            
+                            if(checkWin()) {
+                                cells.forEach(c => c.classList.add('win-animation'));
+                                setTimeout(() => 
+                                    cells.forEach(c => c.classList.remove('win-animation')), 1500);
+                                alert('🎉 Победа!');
+                            }
+                        }
+                    }, 1000);
+                }, index * 100);
+            });
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('night-mode');
+        }
+    </script>
+</body>
+</html>

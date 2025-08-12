@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpinFortune Casino | Play Now!</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            /* Day Theme Variables */
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --background: #f8f9ff;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --accent: #ff6b6b;
+            --highlight: #ffd166;
+            --shadow: 0 10px 30px rgba(106, 17, 203, 0.2);
+            --btn-hover: #5a00b8;
+            --slot-bg: #1a1a2e;
+            --reel-bg: #16213e;
+            --symbol-border: #f8f9ff;
+        }
+
+        [data-theme="night"] {
+            /* Night Theme Variables */
+            --primary: #8e2de2;
+            --secondary: #4a00e0;
+            --background: #0f0c29;
+            --card-bg: #1a1a2e;
+            --text: #f8f9ff;
+            --accent: #ff6b6b;
+            --highlight: #ffd166;
+            --shadow: 0 10px 30px rgba(142, 45, 226, 0.4);
+            --btn-hover: #7b1fa2;
+            --slot-bg: #0f0c29;
+            --reel-bg: #1a1a2e;
+            --symbol-border: #1a1a2e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            background: linear-gradient(135deg, var(--background), #1a1a2e);
+            min-height: 100vh;
+            transition: background 0.5s ease, color 0.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            margin-left: 1rem;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 12px 35px rgba(106, 17, 203, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            color: var(--text);
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.4);
+        }
+
+        .cta-button:active {
+            transform: translateY(1px);
+        }
+
+        .cta-button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            z-index: -1;
+            border-radius: 50px;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .cta-button:hover::after {
+            opacity: 1;
+        }
+
+        /* Slot Machine Section */
+        .slot-section {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slot-container {
+            background: var(--slot-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .slot-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            z-index: -1;
+            border-radius: 18px;
+            opacity: 0.15;
+        }
+
+        .reels-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 2rem;
+            perspective: 1000px;
+        }
+
+        .reel {
+            width: 120px;
+            height: 300px;
+            background: var(--reel-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 2px solid var(--primary);
+            transform-style: preserve-3d;
+        }
+
+        .reel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+            z-index: 2;
+        }
+
+        .reel::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            z-index: 2;
+        }
+
+        .symbols {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            transition: top 0.5s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+
+        .symbol {
+            width: 100%;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            background: var(--card-bg);
+            margin: 5px 0;
+            border-radius: 10px;
+            border: 3px solid var(--symbol-border);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            transform: translateZ(50px);
+        }
+
+        .symbol.highlight {
+            background: var(--highlight);
+            transform: scale(1.1) rotate(3deg);
+            box-shadow: 0 0 20px var(--highlight);
+            z-index: 10;
+        }
+
+        #spin-btn {
+            background: linear-gradient(135deg, var(--accent), #ff5252);
+            color: white;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            display: block;
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #spin-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        #spin-btn:active {
+            transform: translateY(1px);
+        }
+
+        #spin-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff5252, var(--accent));
+            z-index: -1;
+            border-radius: 50px;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        #spin-btn:hover::after {
+            opacity: 1;
+        }
+
+        .win-message {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-top: 1.5rem;
+            color: var(--accent);
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .win-message.show {
+            opacity: 1;
+            transform: translateY(0);
+            animation: bounce 0.5s ease;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .feature-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(106, 17, 203, 0.3);
+        }
+
+        .feature-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .feature-card p {
+            color: var(--text);
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--reel-bg);
+            color: var(--text);
+            padding: 3rem 2rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text);
+            text-decoration: none;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .copyright {
+            margin-top: 2rem;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-30px);}
+            60% {transform: translateY(-15px);}
+        }
+
+        @keyframes vibration {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-2px, 0); }
+            80% { transform: translate(2px, 2px); }
+            100% { transform: translate(0); }
+        }
+
+        .vibrate {
+            animation: vibration 0.5s;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .reel {
+                width: 90px;
+                height: 220px;
+            }
+            
+            .symbol {
+                font-size: 2.5rem;
+                height: 70px;
+                margin: 3px 0;
+            }
+            
+            nav ul {
+                gap: 1rem;
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .slot-container {
+                padding: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Theme Toggle -->
+    <header>
+        <div class="logo">
+            <span class="logo-icon">🎰</span>
+            SpinFortune
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Games</a></li>
+                <li><a href="#">Promotions</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle">🌙</button>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Spin to Win Big Today!</h1>
+        <p>Experience the thrill of online casino gaming with our exclusive slot machines, table games, and live dealers. Join now and get a 200% welcome bonus!</p>
+        <button class="cta-button">Play Now</button>
+    </section>
+
+    <!-- Slot Machine Section -->
+    <section class="slot-section">
+        <h2 class="section-title">Emoji Slot Machine</h2>
+        <div class="slot-container">
+            <div class="reels-container">
+                <div class="reel" id="reel1">
+                    <div class="symbols" id="symbols1"></div>
+                </div>
+                <div class="reel" id="reel2">
+                    <div class="symbols" id="symbols2"></div>
+                </div>
+                <div class="reel" id="reel3">
+                    <div class="symbols" id="symbols3"></div>
+                </div>
+            </div>
+            <button id="spin-btn">SPIN NOW</button>
+            <div class="win-message" id="win-message">JACKPOT! 🎉</div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2 class="section-title">Why Choose Us</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Big Wins</h3>
+                <p>Massive jackpots and regular payouts. Our slots have some of the highest RTP rates in the industry.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Mobile Ready</h3>
+                <p>Play on any device with our fully responsive platform. Enjoy the same experience on mobile as on desktop.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Secure Gaming</h3>
+                <p>Bank-level security and fair gaming certified by independent auditors. Your safety is our priority.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">SpinFortune</div>
+            <p>Experience the thrill of online casino gaming with the best slots, table games, and live dealers.</p>
+            <div class="footer-links">
+                <a href="#">Terms & Conditions</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Responsible Gaming</a>
+                <a href="#">Help Center</a>
+            </div>
+            <div class="copyright">
+                © 2023 SpinFortune Casino. All rights reserved. 18+ only. Please gamble responsibly.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        
+        // Check for saved theme preference or use prefers-color-scheme
+        const savedTheme = localStorage.getItem('casino-theme');
+        if (savedTheme) {
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.textContent = savedTheme === 'night' ? '☀️' : '🌙';
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            htmlElement.setAttribute('data-theme', 'night');
+            themeToggle.textContent = '☀️';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'night' ? 'day' : 'night';
+            
+            htmlElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('casino-theme', newTheme);
+            themeToggle.textContent = newTheme === 'night' ? '☀️' : '🌙';
+            
+            // Add animation effect
+            document.body.classList.add('theme-transition');
+            setTimeout(() => {
+                document.body.classList.remove('theme-transition');
+            }, 500);
+        });
+
+        // Slot Machine Functionality
+        const emojis = ['🍒', '🍋', '🍇', '🍓', '🍉', '🍊', '🍍', '🥝', '🥑', '🥭'];
+        const reels = [
+            { element: document.getElementById('symbols1'), position: 0 },
+            { element: document.getElementById('symbols2'), position: 0 },
+            { element: document.getElementById('symbols3'), position: 0 }
+        ];
+        const spinBtn = document.getElementById('spin-btn');
+        const winMessage = document.getElementById('win-message');
+        let isSpinning = false;
+
+        // Initialize reels
+        function initReels() {
+            reels.forEach(reel => {
+                reel.element.innerHTML = '';
+                // Create 15 symbols (5 sets of 3 to allow smooth scrolling)
+                for (let i = 0; i < 15; i++) {
+                    const symbol = document.createElement('div');
+                    symbol.className = 'symbol';
+                    symbol.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    reel.element.appendChild(symbol);
+                }
+            });
+        }
+
+        // Spin the reels
+        function spinReels() {
+            if (isSpinning) return;
+            isSpinning = true;
+            winMessage.classList.remove('show');
+            
+            // Disable button during spin
+            spinBtn.disabled = true;
+            spinBtn.classList.add('vibrate');
+            
+            // Clear previous highlights
+            document.querySelectorAll('.symbol.highlight').forEach(el => {
+                el.classList.remove('highlight');
+            });
+
+            // Generate random results for each reel
+            const results = reels.map(() => Math.floor(Math.random() * emojis.length));
+            
+            // Animate each reel with slight delay
+            reels.forEach((reel, index) => {
+                setTimeout(() => {
+                    // Calculate new position (each symbol is 100px + 10px margin = 110px)
+                    const newPosition = -((index * 5 + results[index]) * 110);
+                    
+                    // Apply transition and new position
+                    reel.element.style.transition = 'top 2s cubic-bezier(0.17, 0.67, 0.83, 0.67)';
+                    reel.element.style.top = `${newPosition}px`;
+                    
+                    // When transition ends
+                    if (index === reels.length - 1) {
+                        setTimeout(() => {
+                            checkWin(results);
+                            isSpinning = false;
+                            spinBtn.disabled = false;
+                            spinBtn.classList.remove('vibrate');
+                        }, 2000);
+                    }
+                }, index * 300);
+            });
+        }
+
+        // Check for winning combinations
+        function checkWin(results) {
+            const [r1, r2, r3] = results;
+            
+            // Check for win (all same)
+            if (r1 === r2 && r2 === r3) {
+                // Highlight winning symbols
+                const symbols1 = reels[0].element.children;
+                const symbols2 = reels[1].element.children;
+                const symbols3 = reels[2].element.children;
+                
+                // Find the center symbol (index 7 in our 15-symbol array)
+                symbols1[7].classList.add('highlight');
+                symbols2[7].classList.add('highlight');
+                symbols3[7].classList.add('highlight');
+                
+                // Show win message
+                winMessage.textContent = `JACKPOT! ${emojis[r1]} ${emojis[r2]} ${emojis[r3]} 🎉`;
+                winMessage.classList.add('show');
+                
+                // Add celebration animation
+                gsap.fromTo(winMessage, 
+                    { y: 20, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.7)" }
+                );
+            }
+        }
+
+        // Initialize slot machine
+        initReels();
+        spinBtn.addEventListener('click', spinReels);
+
+        // Scroll animations for feature cards
+        document.addEventListener('DOMContentLoaded', function() {
+            const featureCards = document.querySelectorAll('.feature-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            featureCards.forEach(card => {
+                observer.observe(card);
+            });
+            
+            // Add staggered animation to feature cards
+            gsap.from(featureCards, {
+                duration: 0.8,
+                y: 50,
+                opacity: 0,
+                stagger: 0.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Hover effects for buttons and cards
+        document.querySelectorAll('.cta-button, .feature-card, nav a').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-3px)';
+                this.style.boxShadow = '0 10px 25px rgba(106, 17, 203, 0.3)';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Casino Landing Page</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            color: #333;
+            transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        body.night {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        header.night {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: #ff6b6b;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* Main section */
+        main {
+            text-align: center;
+            padding: 50px 0;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        h1.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        p {
+            font-size: 18px;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+            transition-delay: 0.2s;
+        }
+
+        p.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Slot machine */
+        .slot-machine {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 40px;
+            position: relative;
+        }
+
+        body.night .slot-machine {
+            background: #333;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .reel {
+            width: 100px;
+            height: 300px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .reel-strip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 2s ease-out;
+        }
+
+        .symbol {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.night .symbol {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Spin animation */
+        @keyframes spin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-1000%); } /* Adjust based on number of symbols */
+        }
+
+        .spinning .reel-strip {
+            animation: spin 2s ease-out forwards;
+        }
+
+        /* Button */
+        button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5253);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Promotions section */
+        .promotions {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            padding: 50px 0;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            padding: 20px;
+            margin: 20px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s, box-shadow 0.2s;
+        }
+
+        body.night .card {
+            background: #444;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transform: scale(1.02) translateY(-5px);
+        }
+
+        .card h2 {
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        body.night footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slot-machine {
+                width: 240px;
+                height: 240px;
+            }
+
+            .reel {
+                width: 80px;
+                height: 240px;
+            }
+
+            .symbol {
+                width: 80px;
+                height: 80px;
+                font-size: 48px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+
+            p {
+                font-size: 16px;
+            }
+
+            .card {
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="container">
+        <div class="logo">Online Casino</div>
+        <nav>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Games</a></li>
+                <li><a href="#">Promotions</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" onclick="toggleTheme()">☀️</button>
+    </header>
+
+    <main class="container">
+        <h1 class="fade-in">Welcome to Our Online Casino!</h1>
+        <p class="fade-in">Experience the thrill of the slots right from your browser.</p>
+        
+        <div class="slot-machine">
+            <div class="reel">
+                <div class="reel-strip">
+                    <div class="symbol">🍒</div>
+                    <div class="symbol">🍋</div>
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <div class="symbol">🍒</div>
+                    <div class="symbol">🍋</div>
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <!-- Repeat more for smooth spin -->
+                </div>
+            </div>
+            <div class="reel">
+                <div class="reel-strip">
+                    <div class="symbol">🍋</div>
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <div class="symbol">🍒</div>
+                    <div class="symbol">🍋</div>
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <div class="symbol">🍒</div>
+                </div>
+            </div>
+            <div class="reel">
+                <div class="reel-strip">
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <div class="symbol">🍒</div>
+                    <div class="symbol">🍋</div>
+                    <div class="symbol">🍉</div>
+                    <div class="symbol">🍇</div>
+                    <div class="symbol">🔔</div>
+                    <div class="symbol">⭐</div>
+                    <div class="symbol">7️⃣</div>
+                    <div class="symbol">🍒</div>
+                    <div class="symbol">🍋</div>
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="spinReels()">Spin</button>
+    </main>
+
+    <section class="promotions container">
+        <div class="card">
+            <h2>Bonus Offer</h2>
+            <p>Get 100% match on your first deposit!</p>
+        </div>
+        <div class="card">
+            <h2>Free Spins</h2>
+            <p>50 free spins on selected slots.</p>
+        </div>
+        <div class="card">
+            <h2>VIP Program</h2>
+            <p>Join our VIP club for exclusive rewards.</p>
+        </div>
+    </section>
+
+    <footer class="container">
+        &copy; 2025 Online Casino. All rights reserved.
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('night');
+            const toggle = document.querySelector('.theme-toggle');
+            toggle.textContent = document.body.classList.contains('night') ? '🌙' : '☀️';
+        }
+
+        // Scroll animations
+        const fadeIns = document.querySelectorAll('.fade-in');
+        const cards = document.querySelectorAll('.card');
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeIns.forEach(el => observer.observe(el));
+        cards.forEach(card => {
+            card.classList.add('fade-in'); // Reuse fade-in class for cards
+            observer.observe(card);
+        });
+
+        // Slot machine logic
+        const reels = document.querySelectorAll('.reel');
+        const symbolsPerReel = 14; // Number of symbols in strip
+        const symbolHeight = 100; // Height of each symbol
+
+        function spinReels() {
+            reels.forEach((reel, index) => {
+                reel.classList.add('spinning');
+                const strip = reel.querySelector('.reel-strip');
+                const spinDuration = 2000 + index * 500; // Staggered stop
+                const randomShift = Math.floor(Math.random() * symbolsPerReel) * symbolHeight;
+
+                strip.style.transition = `transform ${spinDuration / 1000}s ease-out`;
+                strip.style.transform = `translateY(-${(symbolsPerReel * symbolHeight) + randomShift}px)`;
+
+                setTimeout(() => {
+                    // Reset for next spin
+                    strip.style.transition = 'none';
+                    strip.style.transform = `translateY(-${randomShift % (3 * symbolHeight)}px)`; // Show 3 symbols
+                    reel.classList.remove('spinning');
+                }, spinDuration);
+            });
+
+            // Check for win after all reels stop
+            setTimeout(checkWin, 3000); // After last reel
+        }
+
+        function checkWin() {
+            const visibleSymbols = [];
+            reels.forEach(reel => {
+                const strip = reel.querySelector('.reel-strip');
+                const shift = Math.abs(parseInt(strip.style.transform.replace('translateY(', '').replace('px)', ''))) / symbolHeight;
+                const middleSymbolIndex = Math.floor(shift) + 1; // Middle row
+                visibleSymbols.push(reel.querySelectorAll('.symbol')[middleSymbolIndex % symbolsPerReel].textContent);
+            });
+
+            if (visibleSymbols[0] === visibleSymbols[1] && visibleSymbols[1] === visibleSymbols[2]) {
+                alert('You won! 🎉');
+            } else {
+                alert('Try again!');
+            }
+        }
+    </script>
+</body>
+</html>

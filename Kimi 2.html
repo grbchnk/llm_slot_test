@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuckySpin - Онлайн Казино</title>
+    <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --secondary-color: #fd79a8;
+            --accent-color: #00b894;
+            --text-color: #2d3436;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        [data-theme="dark"] {
+            --primary-color: #a29bfe;
+            --secondary-color: #fd79a8;
+            --accent-color: #00b894;
+            --text-color: #dfe6e9;
+            --bg-color: #1a1a2e;
+            --card-bg: #2d3436;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            transition: transform var(--transition-speed);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.2) rotate(30deg);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 0;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 20px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+            opacity: 0.8;
+        }
+
+        .slot-machine {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            max-width: 400px;
+            margin: 0 auto 60px;
+            padding: 30px;
+            transition: transform var(--transition-speed);
+            animation: slideUp 1.4s ease-out;
+        }
+
+        .slot-machine:hover {
+            transform: translateY(-10px);
+        }
+
+        .slot-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .slot-display {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="dark"] .slot-display {
+            background: linear-gradient(135deg, #2c3e50, #4a69bd);
+        }
+
+        .slot-item {
+            background: var(--card-bg);
+            height: 80px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            box-shadow: 0 4px 8px var(--shadow-color);
+            transition: transform 0.5s ease;
+        }
+
+        .spinning {
+            animation: spin 0.2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(-10px); }
+            50% { transform: translateY(10px); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 4px 6px var(--shadow-color);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px var(--shadow-color);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .balance {
+            text-align: center;
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 18px;
+            height: 27px;
+            margin-top: 15px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 60px 0;
+        }
+
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            transition: transform var(--transition-speed);
+            animation: fadeIn 1.6s ease-out;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .feature-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .feature-desc {
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            opacity: 0.7;
+            font-size: 14px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .hero p {
+                font-size: 18px;
+            }
+            
+            .slot-machine {
+                max-width: 90%;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+                padding: 30px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">LuckySpin</div>
+            <button class="theme-toggle" id="themeToggle">🌙</button>
+        </header>
+
+        <section class="hero">
+            <h1>Онлайн Казино LuckySpin</h1>
+            <p>Испытайте удачу в нашем ярком и захватывающем слоте с милыми смайликами!</p>
+        </section>
+
+        <section class="slot-machine">
+            <div class="slot-title">Счастливый Слот</div>
+            <div class="slot-display" id="slotDisplay">
+                <div class="slot-item" id="slot0">😀</div>
+                <div class="slot-item" id="slot1">😍</div>
+                <div class="slot-item" id="slot2">🤩</div>
+                <div class="slot-item" id="slot3">😎</div>
+                <div class="slot-item" id="slot4">🤑</div>
+                <div class="slot-item" id="slot5">😜</div>
+                <div class="slot-item" id="slot6">🤗</div>
+                <div class="slot-item" id="slot7">😇</div>
+                <div class="slot-item" id="slot8">🥳</div>
+            </div>
+            <div class="balance">Баланс: <span id="balance">1000</span> монет</div>
+            <div class="controls">
+                <button class="btn btn-primary" id="spinBtn">Крутить (10 монет)</button>
+            </div>
+            <div class="result" id="result"></div>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🎰</div>
+                <h3 class="feature-title">Современный Дизайн</h3>
+                <p class="feature-desc">Яркий и привлекательный интерфейс с поддержкой тёмной и светлой темы для комфортной игры в любое время.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Адаптивность</h3>
+                <p class="feature-desc">Полная совместимость с мобильными устройствами. Играйте где угодно и когда угодно!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎮</div>
+                <h3 class="feature-title">Интерактивность</h3>
+                <p class="feature-desc">Плавные анимации и интерактивные элементы делают игру еще более захватывающей и увлекательной.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2023 LuckySpin Casino. Все права защищены. Играйте ответственно!</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // Check for saved theme preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+
+        // Slot machine functionality
+        const slotItems = document.querySelectorAll('.slot-item');
+        const spinBtn = document.getElementById('spinBtn');
+        const balanceEl = document.getElementById('balance');
+        const resultEl = document.getElementById('result');
+
+        const emojis = ['😀', '😍', '🤩', '😎', '🤑', '😜', '🤗', '😇', '🥳', '😈', '👻', '💩'];
+        let balance = 1000;
+        let isSpinning = false;
+
+        function getRandomEmoji() {
+            return emojis[Math.floor(Math.random() * emojis.length)];
+        }
+
+        function spin() {
+            if (isSpinning || balance < 10) return;
+            
+            isSpinning = true;
+            balance -= 10;
+            balanceEl.textContent = balance;
+            resultEl.textContent = '';
+            
+            spinBtn.disabled = true;
+            
+            // Add spinning animation
+            slotItems.forEach(item => {
+                item.classList.add('spinning');
+            });
+            
+            // Generate random results
+            const results = Array.from({ length: 9 }, getRandomEmoji);
+            
+            // Stop spinning after 2 seconds
+            setTimeout(() => {
+                slotItems.forEach((item, index) => {
+                    item.classList.remove('spinning');
+                    item.textContent = results[index];
+                });
+                
+                // Check for wins
+                checkWin(results);
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 2000);
+            
+            // Update emojis during spin for visual effect
+            const spinInterval = setInterval(() => {
+                slotItems.forEach(item => {
+                    item.textContent = getRandomEmoji();
+                });
+            }, 100);
+            
+            setTimeout(() => clearInterval(spinInterval), 1900);
+        }
+        
+        function checkWin(results) {
+            // Check rows
+            for (let i = 0; i < 9; i += 3) {
+                if (results[i] === results[i+1] && results[i+1] === results[i+2]) {
+                    const win = 50;
+                    balance += win;
+                    balanceEl.textContent = balance;
+                    resultEl.textContent = `Вы выиграли ${win} монет!`;
+                    return;
+                }
+            }
+            
+            // Check columns
+            for (let i = 0; i < 3; i++) {
+                if (results[i] === results[i+3] && results[i+3] === results[i+6]) {
+                    const win = 50;
+                    balance += win;
+                    balanceEl.textContent = balance;
+                    resultEl.textContent = `Вы выиграли ${win} монет!`;
+                    return;
+                }
+            }
+            
+            // Check diagonals
+            if (results[0] === results[4] && results[4] === results[8]) {
+                const win = 100;
+                balance += win;
+                balanceEl.textContent = balance;
+                resultEl.textContent = `Джекпот! ${win} монет!`;
+                return;
+            }
+            
+            if (results[2] === results[4] && results[4] === results[6]) {
+                const win = 100;
+                balance += win;
+                balanceEl.textContent = balance;
+                resultEl.textContent = `Джекпот! ${win} монет!`;
+                return;
+            }
+            
+            resultEl.textContent = 'Попробуйте еще раз!';
+        }
+        
+        spinBtn.addEventListener('click', spin);
+    </script>
+</body>
+</html>

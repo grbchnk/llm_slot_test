@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Казино Emoji Spin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: #333;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        body.night-mode {
+            background: linear-gradient(135deg, #2c3e50, #8e44ad);
+            color: #fff;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .theme-toggle {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .slot-machine {
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            max-width: 340px;
+        }
+
+        body.night-mode .slot-machine {
+            background: #34495e;
+        }
+
+        .reel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 3rem;
+            height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .reel span {
+            line-height: 100px;
+            text-align: center;
+            transition: transform 0.5s ease;
+        }
+
+        .spin-button {
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 25px;
+            background: #e74c3c;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .spin-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            filter: brightness(1.1);
+        }
+
+        .spin-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .slot-machine {
+                grid-template-columns: repeat(3, 80px);
+                padding: 1rem;
+            }
+
+            .reel {
+                font-size: 2.5rem;
+                height: 80px;
+            }
+
+            .reel span {
+                line-height: 80px;
+            }
+
+            .spin-button {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Fade-in animation for elements on scroll */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <header class="fade-in">
+        <h1>Emoji Spin Казино</h1>
+        <button class="theme-toggle" onclick="toggleTheme()">Ночной режим</button>
+    </header>
+    <main>
+        <section class="slot-machine fade-in">
+            <div class="reel"><span>😀</span></div>
+            <div class="reel"><span>😎</span></div>
+            <div class="reel"><span>🥳</span></div>
+        </section>
+        <button class="spin-button" onclick="spin()">Запустить</button>
+        <div class="result"></div>
+    </main>
+
+    <script>
+        const emojis = ['😀', '😎', '🥳', '🎉', '🤩', '😺'];
+        const reels = document.querySelectorAll('.reel span');
+        const spinButton = document.querySelector('.spin-button');
+        const result = document.querySelector('.result');
+        let isSpinning = false;
+
+        function toggleTheme() {
+            document.body.classList.toggle('night-mode');
+            const button = document.querySelector('.theme-toggle');
+            button.textContent = document.body.classList.contains('night-mode') ? 'Дневной режим' : 'Ночной режим';
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinButton.disabled = true;
+            result.classList.remove('show');
+            result.textContent = '';
+
+            const spins = 20;
+            let currentSpin = 0;
+
+            const spinInterval = setInterval(() => {
+                reels.forEach(reel => {
+                    const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                    reel.textContent = randomEmoji;
+                });
+
+                currentSpin++;
+                if (currentSpin >= spins) {
+                    clearInterval(spinInterval);
+                    checkWin();
+                    isSpinning = false;
+                    spinButton.disabled = false;
+                }
+            }, 100);
+        }
+
+        function checkWin() {
+            const symbols = Array.from(reels).map(reel => reel.textContent);
+            if (symbols.every(symbol => symbol === symbols[0])) {
+                result.textContent = 'Победа! Вы выиграли!';
+            } else {
+                result.textContent = 'Попробуйте снова!';
+            }
+            result.classList.add('show');
+        }
+
+        // Fade-in animation on scroll
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(element => observer.observe(element));
+    </script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-Казино: Играй и Выигрывай!</title>
+    <style>
+        :root {
+            --primary-color: #ff4500;
+            --secondary-color: #ffd700;
+            --bg-color: #f0f8ff;
+            --text-color: #333;
+            --accent-color: #4caf50;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #ff7e5f, #feb47b);
+        }
+
+        body.dark {
+            --primary-color: #ff4500;
+            --secondary-color: #ffd700;
+            --bg-color: #121212;
+            --text-color: #ddd;
+            --accent-color: #4caf50;
+            --shadow: 0 4px 8px rgba(255, 255, 255, 0.1);
+            --gradient: linear-gradient(135deg, #333, #555);
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--gradient);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            transition: background 0.3s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+        }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+            transform: scale(1.05);
+            animation: vibrate 0.1s infinite;
+        }
+
+        @keyframes vibrate {
+            0% { transform: translate(0); }
+            20% { transform: translate(-1px, 1px); }
+            40% { transform: translate(-1px, -1px); }
+            60% { transform: translate(1px, 1px); }
+            80% { transform: translate(1px, -1px); }
+            100% { transform: translate(0); }
+        }
+
+        .theme-toggle {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow);
+            animation: vibrate 0.1s infinite;
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .hero.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        .slot-machine {
+            display: flex;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 50px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .slot-machine.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reels {
+            display: flex;
+            overflow: hidden;
+            border: 2px solid var(--secondary-color);
+            border-radius: 5px;
+        }
+
+        .reel {
+            width: 100px;
+            height: 300px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .symbols {
+            display: flex;
+            flex-direction: column;
+            transition: transform 2s ease-out;
+        }
+
+        .symbol {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .spin-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .spin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow);
+            animation: vibrate 0.1s infinite;
+        }
+
+        .spin-btn:disabled {
+            background: gray;
+            cursor: not-allowed;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        footer.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .reel {
+                width: 80px;
+                height: 240px;
+            }
+
+            .symbol {
+                width: 80px;
+                height: 80px;
+                font-size: 48px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 18px;
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100%); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Казино Смайл</div>
+        <nav>
+            <ul>
+                <li><a href="#">Главная</a></li>
+                <li><a href="#">Игры</a></li>
+                <li><a href="#">Бонусы</a></li>
+                <li><a href="#">Поддержка</a></li>
+            </ul>
+        </nav>
+        <button class="theme-toggle" id="theme-toggle">Ночная тема</button>
+    </header>
+    <main>
+        <section class="hero">
+            <h1>Добро пожаловать в Казино Смайл!</h1>
+            <p>Испытайте удачу с нашими веселыми слотами на смайликах.</p>
+        </section>
+        <section class="slot-machine">
+            <div class="reels" id="reels">
+                <div class="reel" id="reel1">
+                    <div class="symbols"></div>
+                </div>
+                <div class="reel" id="reel2">
+                    <div class="symbols"></div>
+                </div>
+                <div class="reel" id="reel3">
+                    <div class="symbols"></div>
+                </div>
+            </div>
+            <button class="spin-btn" id="spin-btn">Запустить</button>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Казино Смайл. Все права защищены.</p>
+    </footer>
+    <script>
+        const symbolsList = ['😀', '😎', '🥳', '🍀', '💰', '🎰', '😂', '😍', '🤩'];
+        const numSymbolsPerReel = 20; // Для плавного вращения
+        const reelHeight = 100; // Высота одного символа в px (для десктопа)
+        const reels = document.querySelectorAll('.reel .symbols');
+        const spinBtn = document.getElementById('spin-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        let isSpinning = false;
+
+        // Инициализация барабанов
+        reels.forEach(reel => {
+            for (let i = 0; i < numSymbolsPerReel; i++) {
+                const symbol = document.createElement('div');
+                symbol.classList.add('symbol');
+                symbol.textContent = symbolsList[Math.floor(Math.random() * symbolsList.length)];
+                reel.appendChild(symbol);
+            }
+        });
+
+        // Функция вращения
+        function spinReels() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+
+            reels.forEach((reel, index) => {
+                // Сброс позиции
+                reel.style.transition = 'none';
+                reel.style.transform = 'translateY(0)';
+                // Обновляем символы для случайности
+                Array.from(reel.children).forEach(child => {
+                    child.textContent = symbolsList[Math.floor(Math.random() * symbolsList.length)];
+                });
+                // Анимация
+                setTimeout(() => {
+                    const spinDuration = 2 + index * 0.5; // Разная скорость остановки
+                    const stopPosition = -Math.floor(Math.random() * (symbolsList.length - 3) + 3) * reelHeight;
+                    reel.style.transition = `transform ${spinDuration}s cubic-bezier(0.25, 0.1, 0.25, 1)`;
+                    reel.style.transform = `translateY(${stopPosition}px)`;
+                }, 10);
+            });
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 3000); // Общее время вращения
+        }
+
+        spinBtn.addEventListener('click', spinReels);
+
+        // Смена темы
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            themeToggle.textContent = document.body.classList.contains('dark') ? 'Дневная тема' : 'Ночная тема';
+        });
+
+        // Анимации при прокрутке
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.hero, .slot-machine, footer').forEach(el => observer.observe(el));
+
+        // Респонсив: корректировка высоты для мобильных
+        if (window.innerWidth <= 768) {
+            const mobileHeight = 80;
+            document.querySelectorAll('.reel').forEach(reel => {
+                reel.style.height = `${mobileHeight * 3}px`;
+            });
+            document.querySelectorAll('.symbol').forEach(sym => {
+                sym.style.height = `${mobileHeight}px`;
+            });
+        }
+    </script>
+</body>
+</html>

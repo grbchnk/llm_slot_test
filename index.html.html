@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Переключатель HTML страниц</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f8f9fa;
+    }
+    header {
+        display: flex;
+        background: #222;
+        padding: 10px;
+        justify-content: center;
+        gap: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        flex-wrap: wrap;
+    }
+    .tab {
+        flex: 1;
+        max-width: 150px;
+        text-align: center;
+        padding: 10px 15px;
+        background: #333;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .tab:hover {
+        background: #444;
+        transform: translateY(-2px);
+    }
+    .tab.active {
+        background: #ff9800;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        transform: translateY(-2px);
+    }
+    iframe {
+        border: none;
+        width: 100%;
+        height: calc(100vh - 60px);
+    }
+</style>
+</head>
+<body>
+
+<header id="tabs"></header>
+<iframe id="content" src=""></iframe>
+
+<script>
+    const pages = [
+        { name: "Claude 4", file: "Claude 4.html" },
+        { name: "DeepSeek R1", file: "DeepSeek R1.html" },
+        { name: "Gemini 2.5 Pro", file: "Gemini 2.5 Pro.html" },
+        { name: "Gemini2.5 Flash", file: "Gemini2.5 Flash.html" },
+        { name: "GPT-5", file: "GPT-5.html" },
+	{ name: "GPT-5 en", file: "GPT-5 en.html" },
+        { name: "Grok 3 en", file: "Grok 3 en.html" },
+        { name: "Grok 4 en", file: "Grok 4 en.html" },
+        { name: "Grok 4", file: "Grok 4.html" },
+        { name: "Kimi 2 en", file: "Kimi 2 en.html" },
+        { name: "Kimi 2", file: "Kimi 2.html" },
+        { name: "Qwen 3 en", file: "Qwen 3 en.html" },
+        { name: "Qwen 3", file: "Qwen 3.html" },
+        { name: "YandexGPT 5 Pro en", file: "YandexGPT 5 Pro en.html" },
+        { name: "YandexGPT 5 Pro", file: "YandexGPT 5 Pro.html" }
+    ];
+
+    const tabsContainer = document.getElementById('tabs');
+    const iframe = document.getElementById('content');
+
+    function loadPage(file, tabElement) {
+        iframe.src = file;
+        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+        tabElement.classList.add('active');
+    }
+
+    pages.forEach((page, index) => {
+        const tab = document.createElement('div');
+        tab.className = 'tab';
+        tab.textContent = page.name;
+        tab.addEventListener('click', () => loadPage(page.file, tab));
+        tabsContainer.appendChild(tab);
+        if (index === 0) {
+            loadPage(page.file, tab);
+        }
+    });
+</script>
+
+</body>
+</htm

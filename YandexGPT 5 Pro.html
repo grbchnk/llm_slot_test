@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emoji Casino - Играй сейчас!</title>
+    <style>
+        :root {
+            --bg-gradient-day: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            --bg-gradient-night: linear-gradient(45deg, #2c3e50, #3498db);
+            --primary-color: #fff;
+            --accent-color: #f1c40f;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            background: var(--bg-gradient-day);
+            color: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        /* Ночная тема */
+        body.night {
+            background: var(--bg-gradient-night);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Шапка */
+        header {
+            text-align: center;
+            padding: 40px 0;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 1s forwards;
+        }
+
+        /* Игровой автомат */
+        .slot-machine {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px auto;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .reels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .reel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 4em;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+
+        /* Кнопки */
+        .btn {
+            background: var(--accent-color);
+            color: #2c3e50;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        /* Анимации */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Мобильная версия */
+        @media (max-width: 768px) {
+            .reel {
+                font-size: 3em;
+                min-height: 100px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎰 Emoji Casino</h1>
+            <p>Играй прямо сейчас и выигрывай!</p>
+        </header>
+
+        <div class="slot-machine">
+            <div class="reels" id="reels">
+                <div class="reel">🎰</div>
+                <div class="reel">🎰</div>
+                <div class="reel">🎰</div>
+            </div>
+            <button class="btn" id="spinBtn">Крутить!</button>
+        </div>
+    </div>
+
+    <script>
+        const symbols = ['😎', '🎉', '💰', '💎', '🚀', '🍒', '🍀', '⭐'];
+        const spinBtn = document.getElementById('spinBtn');
+        const reels = document.querySelectorAll('.reel');
+        let isSpinning = false;
+
+        // Генерация случайных символов
+        function getRandomSymbol() {
+            return symbols[Math.floor(Math.random() * symbols.length)];
+        }
+
+        // Анимация вращения
+        function spinReels() {
+            if(isSpinning) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.style.animation = 'spin 1s linear';
+            
+            reels.forEach((reel, index) => {
+                let iterations = 0;
+                const spinInterval = setInterval(() => {
+                    reel.textContent = getRandomSymbol();
+                    iterations++;
+                    
+                    if(iterations > 10) {
+                        clearInterval(spinInterval);
+                        if(index === reels.length - 1) {
+                            isSpinning = false;
+                            spinBtn.disabled = false;
+                            spinBtn.style.animation = '';
+                        }
+                    }
+                }, 100);
+            });
+        }
+
+        // Обработчики событий
+        spinBtn.addEventListener('click', spinReels);
+
+        // Анимации при прокрутке
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.slot-machine').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
